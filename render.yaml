@@ -1,0 +1,30 @@
+# AI 비서실 릴레이 · Render Blueprint
+# Instance Type 은 반드시 Free ($0/month) — Starter($7)로 바뀌지 않았는지 배포 후 확인하세요.
+services:
+  - type: web
+    name: ai-office-relay
+    runtime: python
+    plan: free # Instance Type: Free ($0/month)
+    region: singapore
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: GOOGLE_CLIENT_ID
+        sync: false # 대시보드에서 직접 입력
+      - key: ALLOWED_EMAILS
+        sync: false # 대시보드에서 직접 입력
+      - key: RELAY_SHARED_KEY
+        sync: false # 대시보드에서 직접 입력(32자 이상)
+      - key: ALLOWED_ORIGINS
+        sync: false # 예: https://YOUR_GITHUB_ID.github.io
+      - key: SESSION_SECRET
+        generateValue: true # 24시간 세션 토큰 HMAC 키
+      - key: RELAY_STATE_PATH
+        value: /tmp/ai_office_relay_state.json
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "120"
